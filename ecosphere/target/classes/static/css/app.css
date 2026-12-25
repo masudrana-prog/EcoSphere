@@ -1,0 +1,46 @@
+:root{--g:#065f46;--g2:#047857;--soft:#f1f5ff;--mint:#d1fae5}
+body{background:#f8f9ff;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#0f172a}
+.brand{color:var(--g)}.btn-eco{background:var(--g);color:#fff;border:0}.btn-eco:hover{background:var(--g2);color:#fff}
+.pill{background:var(--soft);border-radius:20px;padding:4px 12px;font-size:.8rem;font-weight:600}
+.auth{min-height:100vh}.hero{background:linear-gradient(160deg,#047857,#065f46);color:#fff;padding:48px}
+.stat{background:rgba(255,255,255,.1);border-radius:14px;padding:16px}.stat b{font-size:1.6rem;display:block}
+.card-e{background:#fff;border-radius:16px;padding:20px;box-shadow:0 1px 6px rgba(0,0,0,.06);height:100%}
+.kpi{font-size:2rem;font-weight:700}.lbl{font-size:.7rem;letter-spacing:.06em;color:#64748b;text-transform:uppercase;font-weight:700}
+.side{width:230px;background:#fff;border-radius:12px;padding:14px;height:fit-content}.side a{display:block;padding:9px 12px;border-radius:8px;color:#334155;text-decoration:none;font-size:.9rem;font-weight:600}
+.side a.on{background:var(--g);color:#fff}
+.tag{border-radius:20px;padding:2px 10px;font-size:.72rem;font-weight:700;background:var(--mint);color:var(--g)}
+.tag.PENDING{background:#ffedd5;color:#c2410c}.tag.REJECTED{background:#fee2e2;color:#b91c1c}.tag.SUSPENDED{background:#fee2e2;color:#b91c1c}
+.hero-card{background:linear-gradient(90deg,#eef2ff,#d1fae5);border-radius:16px;padding:24px}
+.thumb{width:110px;height:110px;object-fit:cover;border-radius:12px;background:#e2e8f0}
+.role-tab.active{background:#fff;color:var(--g);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+
+/* ===== Night Canopy theme ===== */
+:root{--g:#6ee7a0;--g2:#4fd488;--soft:#1f4438;--mint:#1f4d38;--bg:#0d1f1a;--card:#16332a;--ink:#eef7f1;--mute:#a8c9b8;--line:#2b5244;color-scheme:dark;
+    --bs-body-bg:var(--bg);--bs-body-color:var(--ink);--bs-border-color:var(--line);--bs-secondary-color:var(--mute);--bs-emphasis-color:#fff;--bs-link-color-rgb:110,231,160;--bs-link-hover-color-rgb:167,243,200}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
+.card-e,.side{background:var(--card);color:var(--ink);box-shadow:none}
+.bg-white,.bg-light,.btn-light{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}
+.text-dark{color:var(--ink)!important}.text-muted,.lbl{color:var(--mute)!important}.text-success{color:var(--g)!important}
+.kpi,.brand{color:var(--g)}
+.side a{color:var(--ink)}.side a.on,.btn-eco{background:var(--g);color:#08150f;font-weight:700}
+.btn-eco:hover{background:var(--g2);color:#08150f}
+.btn-outline-success{--bs-btn-color:var(--g);--bs-btn-border-color:var(--g);--bs-btn-hover-bg:var(--g);--bs-btn-hover-color:#08150f;--bs-btn-hover-border-color:var(--g)}
+.table{--bs-table-bg:transparent;--bs-table-color:var(--ink);--bs-table-border-color:var(--line)}
+.table-success{--bs-table-bg:#1f4d38;--bs-table-color:#fff}
+.form-control,.form-select,.form-control:focus,.form-select:focus{background-color:var(--bg);color:var(--ink);border-color:var(--line)}
+.form-control:focus,.form-select:focus{border-color:var(--g)}
+.form-control::placeholder{color:#7fa391}
+.form-control::file-selector-button{background:var(--soft);color:var(--ink)}
+.hero,.hero-card{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.tag.PENDING{background:#4a3310;color:#fcd34d}.tag.REJECTED,.tag.SUSPENDED{background:#4c1d1d;color:#fca5a5}
+.role-tab{color:var(--ink)}.role-tab.active{background:var(--g);color:#08150f}
+#bkBox{background:var(--soft)!important}
+.thumb{background:var(--soft)}
+
+/* home page */
+.home{max-width:1100px;margin:auto;padding:24px}
+.home nav{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+.home nav a{text-decoration:none}
+.home-hero{text-align:center;padding:64px 0}
+.home-hero h1{font-size:clamp(2.2rem,6vw,3.8rem);font-weight:800}
+.home-hero p{color:var(--mute);font-size:1.15rem}

@@ -9,6 +9,7 @@ public class Notification {
   private String title; @Column(length=1000) private String message;
   private String type = "INFO"; // INFO, PLANTATION, ORDER, REWARD, REQUEST, REPORT, BROADCAST
   private String link;
+  private String sender; // name of the user whose action created this
   private boolean seen; // not "read": READ is a reserved word in MySQL
   private LocalDateTime createdAt = LocalDateTime.now();
 }

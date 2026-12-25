@@ -10,6 +10,9 @@ public class NotificationService {
   public Notification notify(AppUser to,String title,String message,String type,String link){
     if(to==null) return null;
     Notification n=new Notification(); n.setRecipient(to); n.setTitle(title); n.setMessage(message); n.setType(type==null?"INFO":type); n.setLink(link);
+    // whoever is logged in right now caused this notification
+    var auth=org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+    n.setSender(auth==null?"EcoSphere":users.findByEmail(auth.getName()).map(AppUser::getName).orElse("EcoSphere"));
     return repo.save(n);
   }
   /** Notify every ACTIVE user with the role. */
