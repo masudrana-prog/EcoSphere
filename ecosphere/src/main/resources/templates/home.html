@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Home')}"></head>
+<body>
+<div class="home">
+    <nav>
+        <b class="brand fs-4 me-auto">🌿 EcoSphere</b>
+        <a th:href="@{/leaderboard}">Leaderboard</a>
+        <a th:if="${me == null}" th:href="@{/login}">Login</a>
+        <a th:if="${me == null}" class="btn btn-eco" th:href="@{/register}">Register</a>
+        <a th:if="${me != null}" class="btn btn-eco" th:href="@{'/' + ${#strings.toLowerCase(me.role)}}">My Dashboard</a>
+    </nav>
+    <section class="home-hero">
+        <h1>Plant. Track. Verify.<br>Make an impact.</h1>
+        <p>Tree plantation that is recorded, verified and rewarded,<br>for citizens, nurseries and NGOs.</p>
+        <a class="btn btn-eco btn-lg me-2" th:href="@{/register}">Start planting</a>
+        <a class="btn btn-outline-success btn-lg" th:href="@{/login}">Login</a>
+    </section>
+    <div class="row g-3">
+        <div class="col-md-3"><div class="card-e"><div class="kpi">01</div><h5>Track</h5>Log electricity, transport, water and waste to see your CO₂.</div></div>
+        <div class="col-md-3"><div class="card-e"><div class="kpi">02</div><h5>Order</h5>Get saplings from nurseries with Cash on Delivery or bKash.</div></div>
+        <div class="col-md-3"><div class="card-e"><div class="kpi">03</div><h5>Plant</h5>Upload a photo and GPS location of your tree.</div></div>
+        <div class="col-md-3"><div class="card-e"><div class="kpi">04</div><h5>Earn</h5>After NGO verification, get EcoPoints and badges.</div></div>
+    </div>
+</div>
+</body>
+</html>

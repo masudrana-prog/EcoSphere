@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Notifications')}"></head>
+<body>
+<nav th:replace="~{fragments :: topbar}"></nav>
+<div class="container py-4" style="max-width:760px">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold mb-0">Notifications</h3>
+        <form th:action="@{/notifications/read-all}" method="post"><button class="btn btn-sm btn-outline-success">Mark all as read</button></form>
+    </div>
+    <p class="text-muted" th:if="${#lists.isEmpty(items)}">No notifications yet.</p>
+    <a th:each="n : ${items}" th:href="@{/notifications/{id}/open(id=${n.id})}" class="d-block text-decoration-none mb-2" style="color:inherit">
+        <div class="card-e" th:styleappend="${n.seen} ? 'opacity:.6' : 'border-left:4px solid var(--g)'">
+            <div class="d-flex justify-content-between">
+                <b th:text="${n.title}">Title</b>
+                <span class="tag" th:if="${!n.seen}">NEW</span>
+            </div>
+            <div th:text="${n.message}">Message</div>
+            <small class="text-muted" th:text="'From ' + (${n.sender} ?: 'EcoSphere') + ' • ' + ${#temporals.format(n.createdAt,'dd MMM, hh:mm a')}">From</small>
+        </div>
+    </a>
+</div>
+</body>
+</html>
