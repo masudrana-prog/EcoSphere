@@ -1,10 +1,23 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
-</head>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Tree growth updates')}"></head>
 <body>
-$END$
+<nav th:replace="~{fragments :: topbar}"></nav>
+<div class="container py-4">
+    <h3 class="fw-bold mb-3">Tree growth updates</h3>
+    <p th:if="${trees.isEmpty()}">You have no verified trees yet.</p>
+    <div class="card-e mb-3" th:each="t : ${trees}">
+        <h5 class="fw-bold" th:text="${t.treeName} + ' · ' + ${t.location}">Tree</h5>
+        <p th:if="${history.get(t.id).isEmpty()}">No update yet. Add a new photo.</p>
+        <div class="d-flex flex-wrap gap-3 mb-3"><div th:each="g : ${history.get(t.id)}">
+            <img th:src="${g.photoUrl}" alt="Tree photo" style="width:120px;height:120px;object-fit:cover;border-radius:8px"><br>
+            <small th:text="${g.health} + ' · ' + ${#temporals.format(g.createdAt,'dd MMM yyyy')}">Update</small></div></div>
+        <form th:action="@{/user/growth/{id}(id=${t.id})}" method="post" enctype="multipart/form-data" class="d-flex flex-wrap gap-2">
+            <select name="health" class="form-select w-auto"><option>Healthy</option><option>Weak</option><option>Dead</option></select>
+            <input type="file" name="photo" accept="image/*" class="form-control w-auto" required>
+            <button class="btn btn-eco">Upload update</button>
+        </form>
+    </div>
+</div>
 </body>
 </html>
