@@ -1,7 +1,8 @@
 <!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments :: head('NGO Hub')}"></head>
 <body><nav th:replace="~{fragments :: topbar}"></nav><div th:replace="~{fragments :: flash}"></div>
 <div class="p-3 container-xl"><div class="hero-card mb-3"><h2 class="fw-bold mb-0" th:text="${me.name}"></h2><small th:text="${me.location}"></small></div>
-<div class="row g-3 mb-3"><div class="col-md-4"><div class="card-e"><div class="lbl">Awaiting audit</div><div class="kpi" th:text="${pending.size()}"></div></div></div>
+    <div th:replace="~{duplicates :: panel}"></div>
+    <div class="row g-3 mb-3"><div class="col-md-4"><div class="card-e"><div class="lbl">Awaiting audit</div><div class="kpi" th:text="${pending.size()}"></div></div></div>
 <div class="col-md-4"><div class="card-e"><div class="lbl">Total verified</div><div class="kpi" th:text="${verifiedCount}"></div></div></div>
 <div class="col-md-4"><div class="card-e"><div class="lbl">Reviewed logs</div><div class="kpi" th:text="${reviewed.size()}"></div></div></div></div>
 <div class="card-e mb-3"><h5 class="fw-bold">Plantation Verification — Action Required</h5>
