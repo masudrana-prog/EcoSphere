@@ -5,7 +5,8 @@
 <div class="hero-card d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><div><span class="tag">GENERAL USER</span> <span class="tag">Eco Member</span>
 <h2 class="fw-bold mt-2 mb-0" th:text="${me.name}"></h2><small th:text="${me.email}+' • Verified User'"></small></div>
 <div class="d-flex gap-2"><a href="#plant" class="btn btn-eco">Submit Plantation</a><a href="#carbon" class="btn btn-light">Log Consumption</a></div></div>
-<div class="row g-3 mb-3">
+    <div th:replace="~{carbon :: panel}"></div>
+    <div class="row g-3 mb-3">
 <div class="col-md-3"><div class="card-e"><div class="lbl">Estimated carbon footprint</div><div class="kpi" th:text="${total}">0</div><small>kg CO2e logged</small></div></div>
 <div class="col-md-3"><div class="card-e"><div class="lbl">Environmental impact</div><div class="kpi" th:text="${#numbers.formatDecimal(saved,1,0)}">0</div><small>kg CO2 saved (verified trees)</small></div></div>
 <div class="col-md-3"><div class="card-e"><div class="lbl">Green score</div><div class="kpi"><span th:text="${me.greenScore}"></span><small class="fs-6 text-muted"> / 1000</small></div><small th:text="'Rank #'+${rank}"></small></div></div>
