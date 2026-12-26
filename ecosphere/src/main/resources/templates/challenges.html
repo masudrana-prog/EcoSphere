@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Challenges')}"></head>
+<body>
+<nav th:replace="~{fragments :: topbar}"></nav>
+<div class="container py-4">
+  <a th:href="@{/user}">← Back to dashboard</a>
+  <h3 class="fw-bold my-3">Monthly challenges</h3>
+  <div class="row g-3">
+    <div class="col-md-4" th:each="c : ${challenges}">
+      <div class="card-e h-100">
+        <h5 class="fw-bold" th:text="${c.title()}">Title</h5>
+        <p th:text="${c.detail()}">Detail</p>
+        <div class="progress mb-2"><div class="progress-bar bg-success" th:style="'width:' + ${c.percent()} + '%'"></div></div>
+        <b th:text="${c.done()} ? 'Completed: +' + ${c.points()} + ' points' : 'Reward: ' + ${c.points()} + ' points'">Reward</b>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
