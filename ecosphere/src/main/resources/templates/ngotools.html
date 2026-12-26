@@ -1,10 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
-</head>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('NGO tools')}"></head>
 <body>
-$END$
+<nav th:replace="~{fragments :: topbar}"></nav>
+<div class="container py-4">
+    <h3 class="fw-bold mb-3">NGO tools</h3>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <p><a th:href="@{/ngo}">← Back</a></p>
+    <div class="card-e mb-3"><b th:text="'Verified trees: ' + ${total}">Total</b> &nbsp; <a class="btn btn-eco" th:href="@{/ngo/tools/report.csv}">Download report</a></div>
+    <div id="map" style="height:450px;border-radius:12px"></div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script th:inline="javascript">
+        const points = /*[[${points}]]*/ [];
+        const map = L.map('map').setView([23.8,90.4],7);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+        points.forEach(p => { const d=document.createElement('div'); d.textContent=p.name; L.marker([p.lat,p.lng]).addTo(map).bindPopup(d); });
+    </script>
+</div>
 </body>
 </html>
