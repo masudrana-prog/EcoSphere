@@ -9,6 +9,7 @@
         <div th:if="${insight.top() != null}" class="mt-2 fw-bold" th:text="'Highest source: ' + ${insight.top()} + ' (' + ${insight.topPercent()} + '%). Try to use 10% less next month.'"></div>
         <div th:if="${insight.top() == null}" class="mt-2">Log your consumption to see your highest source.</div>
     </div>
+    <a class="btn btn-eco mb-3" th:href="@{/user/challenges}">Monthly challenges</a>
     <div class="row g-3">
         <div class="col-lg-6"><div class="card-e h-100">
             <h5 class="fw-bold">Last 6 months</h5>
