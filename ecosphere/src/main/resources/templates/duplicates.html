@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
-</head>
+<html xmlns:th="http://www.thymeleaf.org">
 <body>
-$END$
+<div th:fragment="panel" th:if="${duplicates != null and !duplicates.isEmpty()}" class="card-e mb-3" style="border-left:4px solid #f59e0b">
+    <h5 class="fw-bold">⚠ Possible duplicates</h5>
+    <p>Check these carefully before approving.</p>
+    <ul class="mb-0"><li th:each="d : ${duplicates}" th:text="${d}">Warning</li></ul>
+</div>
 </body>
 </html>
