@@ -44,3 +44,8 @@ body{background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
 .home-hero{text-align:center;padding:64px 0}
 .home-hero h1{font-size:clamp(2.2rem,6vw,3.8rem);font-weight:800}
 .home-hero p{color:var(--mute);font-size:1.15rem}
+
+/* dashboard layout */
+.eco-card{background:var(--card);color:var(--ink);border-radius:16px;padding:20px}
+.eco-link{display:block;text-decoration:none;border-left:4px solid var(--g)}
+.eco-link:hover,.eco-link:focus-visible{background:var(--soft);color:var(--ink)}
