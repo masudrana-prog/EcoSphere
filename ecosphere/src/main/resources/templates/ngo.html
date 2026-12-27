@@ -1,16 +1,133 @@
 <!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments :: head('NGO Hub')}"></head>
-<body><nav th:replace="~{fragments :: topbar}"></nav><div th:replace="~{fragments :: flash}"></div>
-<div class="p-3 container-xl"><div class="hero-card mb-3"><h2 class="fw-bold mb-0" th:text="${me.name}"></h2><small th:text="${me.location}"></small></div>
-    <div th:replace="~{duplicates :: panel}"></div>
-    <div class="row g-3 mb-3"><div class="col-md-4"><div class="card-e"><div class="lbl">Awaiting audit</div><div class="kpi" th:text="${pending.size()}"></div></div></div>
-<div class="col-md-4"><div class="card-e"><div class="lbl">Total verified</div><div class="kpi" th:text="${verifiedCount}"></div></div></div>
-<div class="col-md-4"><div class="card-e"><div class="lbl">Reviewed logs</div><div class="kpi" th:text="${reviewed.size()}"></div></div></div></div>
-<div class="card-e mb-3"><h5 class="fw-bold">Plantation Verification — Action Required</h5>
-<div class="d-flex gap-3 border-bottom py-3 flex-wrap" th:each="p:${pending}"><img class="thumb" th:if="${p.photoUrl}" th:src="@{${p.photoUrl}}"><div class="thumb d-flex align-items-center justify-content-center fs-1" th:unless="${p.photoUrl}">🌱</div>
-<div class="flex-fill"><h6 class="fw-bold" th:text="${p.treeName}"></h6><small th:text="'Planter: '+${p.user.name}+' • '+${p.location}+' • Planted '+${p.plantedOn}"></small>
-<div class="small text-muted" th:if="${p.lat}" th:text="'GPS: '+${p.lat}+', '+${p.lng}"></div></div>
-<div class="d-flex gap-2 align-items-start"><form th:action="@{/ngo/{id}/approve(id=${p.id})}" method="post" onsubmit="return confirm('Approve and award EcoPoints?')"><button class="btn btn-eco btn-sm">Inspect &amp; Verify</button></form>
-<form th:action="@{/ngo/{id}/reject(id=${p.id})}" method="post" class="d-flex gap-1"><input name="reason" class="form-control form-control-sm" placeholder="Rejection reason" required><button class="btn btn-outline-danger btn-sm">Reject</button></form></div></div>
-<p class="text-muted mt-2" th:if="${pending.isEmpty()}">No pending submissions 🎉</p></div>
-<div class="card-e"><h5 class="fw-bold">Verification History</h5><table class="table small"><tr class="lbl"><th>Tree</th><th>Planter</th><th>Status</th><th>Note</th><th>Date</th></tr>
-<tr th:each="p:${reviewed}"><td th:text="${p.treeName}"></td><td th:text="${p.user.name}"></td><td><span class="tag" th:classappend="${p.status}" th:text="${p.status}"></span></td><td th:text="${p.status=='REJECTED'}?${p.rejectReason}:'+'+${p.pointsAwarded}+' pts'"></td><td th:text="${p.verifiedAt}?${#temporals.format(p.verifiedAt,'d MMM yyyy HH:mm')}"></td></tr></table></div></div></body></html>
+<body class="ngo"><nav th:replace="~{fragments :: topbar}"></nav><div th:replace="~{fragments :: flash}"></div>
+<style>.ngo main .card-e,.ngo main .hero-card{background:none;border:0;border-radius:0;box-shadow:none;padding:0}
+.ngo main .card-e:hover{transform:none}
+.ngo main .hero-card{padding-bottom:8px}
+.ngo main h2{font-size:2.2rem;font-weight:800}
+.ngo .stats{border-block:1px solid var(--line);margin:0 0 32px;padding:18px 0}
+.ngo .stats>div+div{border-left:1px solid var(--line)}
+.ngo .stats .kpi{font-size:2.6rem;line-height:1}
+.ngo .work{row-gap:40px;--bs-gutter-x:56px;margin-bottom:40px}
+.ngo h5{margin-bottom:14px}
+.ngo main details.card-e{height:auto;margin-bottom:28px!important;background:var(--card);border:1px solid var(--line)!important;border-radius:14px;padding:14px 18px}
+.ngo details.card-e summary{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;list-style:none}
+.ngo details.card-e summary::-webkit-details-marker{display:none}
+.ngo .dup-btn{background:#fbbf24;color:#1f1600;border-radius:30px;padding:7px 20px;font-weight:700}
+.ngo .dup-btn::after{content:'View details'}
+.ngo details.card-e[open] .dup-btn{background:transparent;color:#fbbf24;box-shadow:inset 0 0 0 1px #fbbf24}
+.ngo details.card-e[open] .dup-btn::after{content:'Hide details'}
+.ngo details.card-e[open]>:not(summary){margin:0;padding-top:14px}
+.ngo .btn{border-radius:30px;padding-inline:20px}
+.ngo .split{display:flex;height:12px;border-radius:12px;overflow:hidden;background:var(--line);margin:12px 0}
+.ngo .tick{position:absolute;opacity:0;width:1px;height:1px}
+.ngo label.line{cursor:pointer}
+.ngo label.line:focus-within{outline:2px solid var(--g)}
+.ngo .more>summary{list-style:none}
+.ngo .more>summary::-webkit-details-marker{display:none}
+.ngo .mini{width:40px;height:40px;object-fit:cover;border-radius:8px}
+.ngo #history table{width:auto;--bs-table-bg:transparent}
+.ngo #history th,.ngo #history td{border:0;padding:8px 40px 8px 0}
+@media(min-width:801px){.side{flex:none}}</style>
+<div class="container-xl px-3 pt-3"><button type="button" class="btn btn-outline-success fs-4 py-0" style="border-radius:30px;padding-inline:20px" aria-label="Menu" aria-controls="menu" aria-expanded="false" onclick="const m=document.getElementById('menu'); m.hidden=!m.hidden; this.setAttribute('aria-expanded', !m.hidden)">☰</button></div>
+<div class="p-3 container-xl d-flex flex-wrap flex-md-nowrap gap-3">
+    <aside class="side" id="menu" hidden><div class="lbl px-2 mb-2">Navigation</div><a class="on" href="#top">Dashboard</a><a href="#queue">Verification queue</a><a href="#history">Verification history</a><a th:href="@{/ngo/tools}">Map and reports</a><form th:action="@{/logout}" method="post" class="mt-3"><button class="btn btn-outline-danger w-100" style="border-radius:30px;padding-inline:20px">Logout</button></form></aside>
+    <main class="flex-grow-1" style="min-width:0" id="top"><div class="hero-card mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3"><div><span class="tag">NGO</span><h2 class="fw-bold my-1" th:text="${me.name}"></h2><small th:text="${me.location}"></small></div><div class="d-flex gap-2"><a class="btn btn-eco" href="#queue">Verify trees</a><a class="btn btn-eco" th:href="@{/ngo/tools}">Map and reports</a></div></div>
+        <div class="row g-0 stats">
+            <div class="col-6 col-lg-3 px-3"><div class="card-e"><div class="lbl">Awaiting audit</div><div class="kpi" th:text="${pending.size()}"></div></div></div>
+            <div class="col-6 col-lg-3 px-3"><div class="card-e"><div class="lbl">Total verified</div><div class="kpi" th:text="${verifiedCount}"></div></div></div>
+            <div class="col-6 col-lg-3 px-3"><div class="card-e"><div class="lbl">Reviewed logs</div><div class="kpi" th:text="${reviewed.size()}"></div></div></div>
+            <div class="col-6 col-lg-3 px-3"><div class="card-e"><div class="lbl">Possible duplicates</div><div class="kpi" th:text="${flagged.size()}"></div></div></div>
+        </div>
+        <style>.line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+        .state::after{content:'Not checked'}.line:has(input:checked) .state::after{content:'✓'}</style>
+        <div class="row work">
+            <div class="col-lg-6"><div class="card-e" id="checklist"><h5 class="fw-bold">Verification checklist</h5>
+                <p th:if="${pending.isEmpty()}">Nothing to verify.</p>
+                <form th:if="${!pending.isEmpty()}" th:action="@{/ngo/{id}/approve(id=${pending[0].id})}" method="post">
+                    <div class="small text-muted mb-1" th:text="${pending[0].treeName} + ' · ' + ${pending[0].user.name}"></div>
+                    <label class="line" th:each="c : ${ {'Photo is clear','Location is correct','Species matches'} }"><span><input type="checkbox" class="tick" required><span th:text="${c}"></span></span><b class="state text-success"></b></label>
+                    <button class="btn btn-eco w-100">Approve after all checks</button>
+                </form>
+            </div></div>
+            <div class="col-lg-6"><div class="card-e"><h5 class="fw-bold">Priority queue</h5>
+                <p th:if="${pending.isEmpty()}">The queue is empty.</p>
+                <div class="line" th:each="p,i : ${pending}" th:if="${i.index < 3}"><span th:text="${i.count} + '. ' + (${flagged.contains(p.id)} ? 'Possible duplicate · ' : '') + ${p.treeName} + (${flagged.contains(p.id)} ? '' : (${i.first} ? ' · older submission' : ' · newer submission'))"></span>
+                    <b class="text-success" th:text="${flagged.contains(p.id)} ? 'High' : (${i.first} ? 'Medium' : 'Normal')"></b></div>
+                <a class="btn btn-eco w-100 mt-2" href="#checklist">Review next</a>
+            </div></div>
+            <div class="col-lg-6"><div class="card-e" id="visits" th:with="v=${visits.isEmpty()} ? null : ${visits[0]}"><h5 class="fw-bold">Field visits</h5>
+                <div class="line"><span>Tree</span><b class="text-success" th:text="${v == null} ? '—' : ${v.tree}"></b></div>
+                <div class="line"><span>Volunteer</span><b class="text-success" th:text="${v == null} ? '—' : ${v.volunteer}"></b></div>
+                <div class="line"><span>Visit date</span><b class="text-success" th:text="${v == null} ? '—' : ${#temporals.format(v.visitDate,'d MMMM')}"></b></div>
+                <div class="line"><span>Result</span><b class="text-success" th:text="${v == null} ? '—' : (${v.result == null} ? 'Pending' : ${v.result})"></b></div>
+                <details class="more mt-2"><summary class="btn btn-eco w-100">Assign visit</summary>
+                    <form th:action="@{/ngo/visits}" method="post" class="mt-3">
+                        <select name="plantationId" class="form-select mb-2" aria-label="Tree" required><option value="">Choose a verified tree</option><option th:each="t : ${trees}" th:value="${t.id}" th:text="${t.treeName} + ' · ' + ${t.location}"></option></select>
+                        <input name="volunteer" class="form-control mb-2" placeholder="Volunteer name" required>
+                        <input name="visitDate" type="date" class="form-control mb-2" aria-label="Visit date" required>
+                        <button class="btn btn-eco w-100 mb-2">Save visit</button>
+                    </form>
+                    <th:block th:each="x : ${visits}"><div class="line" th:if="${x.result == null}"><span th:text="${x.tree} + ' · ' + ${x.volunteer}"></span>
+                        <form th:action="@{/ngo/visits/{id}/result(id=${x.id})}" method="post" class="d-flex gap-1"><select name="result" class="form-select form-select-sm" aria-label="Result"><option>Healthy</option><option>Weak</option><option>Dead</option></select><button class="btn btn-sm btn-eco">Save</button></form></div></th:block>
+                </details>
+            </div></div>
+            <div class="col-lg-6"><div class="card-e"><h5 class="fw-bold">Survival report</h5>
+                <div class="kpi" th:text="${checked == 0} ? 'No updates yet' : ${healthy} + '% healthy'"></div>
+                <div class="split" aria-hidden="true"><i th:style="'background:var(--g);width:' + ${healthy} + '%'"></i><i th:style="'background:#fbbf24;width:' + ${weak} + '%'"></i><i th:style="'background:#f87171;width:' + ${dead} + '%'"></i></div>
+                <div class="line"><span>Healthy</span><b class="text-success" th:text="${healthy} + '%'"></b></div>
+                <div class="line"><span>Weak</span><b class="text-success" th:text="${weak} + '%'"></b></div>
+                <div class="line"><span>Dead</span><b class="text-success" th:text="${dead} + '%'"></b></div>
+                <a class="btn btn-eco w-100 mt-2" th:href="@{/ngo/tools/report.csv}">Download report</a>
+            </div></div>
+        </div>
+        <div th:replace="~{duplicates :: panel}"></div>
+        <div class="card-e mb-3" id="queue"><h5 class="fw-bold">Plantation Verification — Action Required</h5>
+            <div class="d-flex justify-content-between align-items-center gap-3 border-top py-3 flex-wrap" th:each="p:${pending}">
+                <div class="d-flex align-items-center gap-2">
+                    <a th:if="${p.photoUrl}" th:href="@{${p.photoUrl}}" target="_blank"><img class="mini" th:src="@{${p.photoUrl}}" alt="Tree photo"></a><span th:unless="${p.photoUrl}">🌱</span>
+                    <div th:title="${p.lat} ? 'GPS: '+${p.lat}+', '+${p.lng} : 'No GPS'"><b th:text="${p.treeName}"></b> <span class="tag REJECTED" th:if="${flagged.contains(p.id)}">Check duplicate</span><br><span th:text="${p.user.name}+' · '+${p.location}"></span></div>
+                </div>
+                <div class="d-flex gap-2 align-items-start flex-wrap">
+                    <form th:action="@{/ngo/{id}/approve(id=${p.id})}" method="post" onsubmit="return confirm('Approve and award EcoPoints?')"><label class="me-2"><input type="checkbox" required> Photo clear</label><label class="me-2"><input type="checkbox" required> Location correct</label><label class="me-2"><input type="checkbox" required> Species matches</label><button class="btn btn-eco">Inspect &amp; Verify</button></form>
+                    <form th:action="@{/ngo/{id}/reject(id=${p.id})}" method="post" class="d-flex gap-1"><input name="reason" class="form-control form-control-sm" placeholder="Rejection reason" required><button class="btn btn-outline-danger btn-sm">Reject</button></form>
+                </div></div>
+            <p class="text-muted mt-2" th:if="${pending.isEmpty()}">No pending submissions 🎉</p></div>
+        <div class="card-e" id="history"><h5 class="fw-bold">Verification History</h5>
+            <table class="table"><thead><tr><th>Tree</th><th>Planter</th><th>Status</th><th>Note</th></tr></thead>
+                <tbody><tr th:each="p:${reviewed}"><td th:text="${p.treeName}"></td><td th:text="${p.user.name}"></td><td th:text="${p.status}"></td><td th:text="${p.status=='REJECTED'} ? ${p.rejectReason} : '+'+${p.pointsAwarded}+' pts'"></td></tr></tbody></table></div><script>
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelectorAll('.stats .kpi').forEach(el => {
+                    const end = parseInt(el.textContent, 10);
+                    if (!end) return;
+                    el.textContent = 0;
+                    let start;
+                    const step = now => {
+                        start ??= now;
+                        const part = Math.min((now - start) / 1200, 1);
+                        el.textContent = Math.round(end * part);
+                        if (part < 1) requestAnimationFrame(step);
+                    };
+                    requestAnimationFrame(step);
+                });
+            }
+        </script>
+        <script>
+            // keep the checklist and the tree rows below in step
+            (() => {
+                const list = document.querySelector('#checklist form');
+                if (!list) return;
+                const boxes = form => [...form.querySelectorAll('input[type=checkbox]')];
+                const rows = [...document.querySelectorAll('#queue form[action*="/approve"]')];
+                let current = rows[0];
+                const show = form => {
+                    current = form;
+                    const row = form.closest('.border-top');
+                    list.action = form.action;
+                    list.querySelector('.small').textContent = row.querySelector('b').textContent + ' · ' + row.querySelector('br + span').textContent;
+                    boxes(list).forEach((box, i) => box.checked = boxes(form)[i].checked);
+                };
+                rows.forEach(form => form.addEventListener('change', () => show(form)));
+                list.addEventListener('change', () => boxes(list).forEach((box, i) => boxes(current)[i].checked = box.checked));
+            })();
+        </script>
+    </main></div></body></html>
