@@ -1,12 +1,81 @@
 <!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments :: head('Admin')}"></head>
-<body><nav th:replace="~{fragments :: topbar}"></nav><div th:replace="~{fragments :: flash}"></div>
-<div class="p-3 container-xl"><div class="hero-card mb-3"><span class="tag">ADMIN</span><h2 class="fw-bold mb-0 mt-1" th:text="${me.name}"></h2></div>
-<div class="row g-3 mb-3"><div class="col-md-4"><div class="card-e"><div class="lbl">Platform users</div><div class="kpi" th:text="${all.size()}"></div><small th:text="'Citizens: '+${nUsers}+' • NGO: '+${nNgo}+' • Nursery: '+${nNur}"></small></div></div>
-<div class="col-md-4"><div class="card-e"><div class="lbl">Plantation submissions</div><div class="kpi" th:text="${subs}"></div><small th:text="'Pending: '+${pending}"></small></div></div>
-<div class="col-md-4"><div class="card-e"><div class="lbl">Live nursery stock</div><div class="kpi" th:text="${stock}"></div></div></div></div>
-<div class="card-e mb-3"><h5 class="fw-bold">System Configuration</h5><table class="table align-middle"><tr class="lbl"><th>Key</th><th>Value</th></tr>
-<tr th:each="c:${configs}"><td th:text="${c.key}"></td><td><form th:action="@{/admin/config}" method="post" class="d-flex gap-2"><input type="hidden" name="key" th:value="${c.key}"><input name="value" th:value="${c.value}" class="form-control form-control-sm" style="max-width:200px"><button class="btn btn-sm btn-outline-success">update</button></form></td></tr></table>
-<form th:action="@{/admin/config}" method="post" class="d-flex gap-2"><input name="key" class="form-control form-control-sm" placeholder="NEW_KEY" required><input name="value" class="form-control form-control-sm" placeholder="value" required><button class="btn btn-sm btn-eco">Add</button></form></div>
-<div class="card-e"><h5 class="fw-bold">User Management Hierarchy</h5><div class="table-responsive"><table class="table align-middle"><tr class="lbl"><th>User</th><th>Role</th><th>Status</th><th>Registered</th><th>Actions</th></tr>
-<tr th:each="u:${all}"><td><b th:text="${u.name}"></b><br><small class="text-muted" th:text="${u.email}"></small></td><td><span class="tag" th:text="${u.role}"></span></td><td><span class="tag" th:classappend="${u.status}" th:text="${u.status}"></span></td><td th:text="${#temporals.format(u.createdAt,'d MMM yyyy')}"></td>
-<td th:if="${u.email!=me.email}"><form th:action="@{/admin/user/{id}/status(id=${u.id})}" method="post" class="d-flex gap-1"><input type="hidden" name="status" th:value="${u.status=='ACTIVE'}?'SUSPENDED':'ACTIVE'"><button class="btn btn-sm" th:classappend="${u.status=='PENDING'}?'btn-eco':'btn-outline-secondary'" th:text="${u.status=='PENDING'}?'Approve':(${u.status=='ACTIVE'}?'Suspend':'Restore')"></button></form></td><td th:unless="${u.email!=me.email}"><small class="text-muted">Root operator</small></td></tr></table></div></div></div></body></html>
+<body class="adm"><nav th:replace="~{fragments :: topbar}"></nav><div th:replace="~{fragments :: flash}"></div>
+<style>@media(min-width:801px){.side{flex:none}}
+.adm .card-e{height:auto}
+.bar{height:8px;border-radius:8px;background:var(--line)}.bar i{display:block;height:8px;border-radius:8px;background:var(--g)}
+.alert-wait{background:#3d2c0c;border:1px solid #fbbf24;border-radius:14px;color:#fff}
+#users .btn.act{color:#fff;font-weight:700;border:0}
+#users .btn.suspend{background:#9f1239}#users .btn.suspend:hover{background:#7f0e2e}
+#users .btn.approve{background:#1d4ed8}#users .btn.approve:hover{background:#1e40af}
+#users .btn.restore{background:#b45309}#users .btn.restore:hover{background:#92400e}</style>
+<div class="container-xl px-3 pt-3"><button type="button" class="btn btn-outline-success fs-4 py-0" style="border-radius:30px;padding-inline:20px" aria-label="Menu" aria-controls="menu" aria-expanded="true" onclick="const m=document.getElementById('menu'); m.hidden=!m.hidden; this.setAttribute('aria-expanded', !m.hidden)">☰</button></div>
+<div class="p-3 container-xl d-flex flex-wrap flex-md-nowrap gap-3">
+    <aside class="side" id="menu"><div class="lbl px-2 mb-2">Navigation</div><a class="on" href="#top">Dashboard</a><a href="#users" data-filter="PENDING" th:text="'Approvals (' + ${all.?[status == 'PENDING'].size()} + ')'">Approvals</a><a href="#users" data-filter="ALL">Users</a><a href="#config">Settings</a><a th:href="@{/leaderboard}">Leaderboard</a><a th:href="@{/profile}">Profile</a>
+        <form th:action="@{/logout}" method="post" class="mt-3"><button class="btn btn-outline-danger w-100" style="border-radius:30px;padding-inline:20px">Logout</button></form>
+    </aside>
+    <main class="flex-grow-1" style="min-width:0" id="top">
+        <div class="hero-card mb-3"><span class="tag">ADMIN</span><h2 class="fw-bold mb-0 mt-1" th:text="${me.name}"></h2></div>
+        <th:block th:with="waiting=${all.?[status == 'PENDING']}"><div class="alert-wait d-flex justify-content-between align-items-center flex-wrap gap-2 p-3 mb-3" th:if="${!waiting.isEmpty()}">
+            <b th:text="${waiting.size()} + ' waiting for approval: ' + ${waiting[0].name} + ' (' + ${waiting[0].role} + ')' + (${waiting.size() > 1} ? ' and more' : '')">Waiting</b><a class="btn btn-primary" href="#users" data-filter="PENDING" style="border-radius:30px">Review</a></div></th:block>
+        <div class="row g-3 mb-3"><div class="col-md-4"><div class="card-e"><div class="lbl">Platform users</div><div class="kpi" th:text="${all.size()}"></div><small th:text="'Citizens: '+${nUsers}+' • NGO: '+${nNgo}+' • Nursery: '+${nNur}"></small></div></div>
+            <div class="col-md-4"><div class="card-e"><div class="lbl">Plantation submissions</div><div class="kpi" th:text="${subs}"></div><small th:text="'Pending: '+${pending}"></small></div></div>
+            <div class="col-md-4"><div class="card-e"><div class="lbl">Live nursery stock</div><div class="kpi" th:text="${stock}"></div></div></div></div>
+        <div class="row g-3"><div class="col-xl-8"><div class="card-e" id="users"><h5 class="fw-bold">Users</h5>
+            <div class="d-flex flex-wrap gap-2 mb-2"><input id="search" class="form-control flex-grow-1" style="width:200px;border-radius:30px" placeholder="Search name or email" aria-label="Search users">
+                <button type="button" class="btn btn-success" data-filter="ALL">All</button><button type="button" class="btn btn-outline-success" data-filter="PENDING">Pending</button><button type="button" class="btn btn-outline-success" data-filter="SUSPENDED">Suspended</button></div><div class="table-responsive"><table class="table align-middle"><tr class="lbl"><th>User</th><th>Role</th><th>Status</th><th>Registered</th><th>Actions</th></tr>
+                <tr class="person" th:each="u:${all}" th:attr="data-status=${u.status},data-name=${u.name},data-find=${u.name + ' ' + u.email}"><td><b th:text="${u.name}"></b><br><small class="text-muted" th:text="${u.email}"></small></td><td><span class="tag" th:text="${u.role}"></span></td><td><span class="tag" th:classappend="${u.status}" th:text="${u.status}"></span></td><td th:text="${#temporals.format(u.createdAt,'d MMM yyyy')}"></td>
+                    <td th:if="${u.email!=me.email}"><form th:action="@{/admin/user/{id}/status(id=${u.id})}" method="post" class="d-flex gap-1" th:attr="data-suspend=${u.status == 'ACTIVE'} ? ${u.name}"><input type="hidden" name="status" th:value="${u.status=='ACTIVE'}?'SUSPENDED':'ACTIVE'"><button class="btn btn-sm act" th:classappend="${u.status=='ACTIVE'}?'suspend':(${u.status=='PENDING'}?'approve':'restore')" th:text="${u.status=='PENDING'}?'Approve':(${u.status=='ACTIVE'}?'Suspend':'Restore')"></button></form></td><td th:unless="${u.email!=me.email}"><small class="text-muted">Root operator</small></td></tr><tr id="none" hidden><td colspan="5" class="text-muted">No matching users.</td></tr></table></div></div></div>
+            <div class="col-xl-4">
+                <div class="card-e mb-3"><h5 class="fw-bold">Accounts by role</h5>
+                    <div class="d-flex justify-content-between small mt-2"><span>Citizens</span><b th:text="${nUsers}"></b></div><div class="bar"><i th:style="'width:' + ${nUsers * 100 / all.size()} + '%'"></i></div>
+                    <div class="d-flex justify-content-between small mt-2"><span>Nurseries</span><b th:text="${nNur}"></b></div><div class="bar"><i th:style="'width:' + ${nNur * 100 / all.size()} + '%'"></i></div>
+                    <div class="d-flex justify-content-between small mt-2"><span>NGOs</span><b th:text="${nNgo}"></b></div><div class="bar"><i th:style="'width:' + ${nNgo * 100 / all.size()} + '%'"></i></div></div>
+                <div class="card-e" id="config"><h5 class="fw-bold">Settings</h5>
+                    <form th:each="c:${configs}" th:action="@{/admin/config}" method="post" class="border-top py-2">
+                        <label class="small d-block mb-1" th:switch="${c.key}"><span th:case="'ECOPOINTS_PER_TREE'">EcoPoints per tree</span><span th:case="'GEO_BOUNDARY__STRICT_MODE'">Strict location check (true / false)</span><span th:case="'MAX_SUBMISSION_DISTANCE_METERS'">Max distance (metres)</span><span th:case="'VERIFICATION_AUTO_EXPIRE_DAYS'">Verification expires (days)</span><span th:case="*" th:text="${c.key}"></span></label>
+                        <div class="d-flex gap-2"><input type="hidden" name="key" th:value="${c.key}"><input name="value" th:value="${c.value}" class="form-control form-control-sm" aria-label="Value"><button class="btn btn-sm btn-outline-success">Update</button></div></form>
+                    <form th:action="@{/admin/config}" method="post" class="border-top pt-2"><input name="key" class="form-control form-control-sm mb-2" placeholder="NEW_KEY" required><input name="value" class="form-control form-control-sm mb-2" placeholder="value" required><button class="btn btn-sm btn-eco w-100">Add setting</button></form>
+                </div></div></div>
+        <script>
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelectorAll('.kpi').forEach(el => {
+                    const end = parseInt(el.textContent, 10);
+                    if (!end) return;
+                    el.textContent = 0;
+                    let start;
+                    const step = now => {
+                        start ??= now;
+                        const part = Math.min((now - start) / 1200, 1);
+                        el.textContent = Math.round(end * part);
+                        if (part < 1) requestAnimationFrame(step);
+                    };
+                    requestAnimationFrame(step);
+                });
+            }
+        </script>
+        <script>
+            (() => {
+                const rows = [...document.querySelectorAll('.person')];
+                const search = document.getElementById('search');
+                const rank = row => ({PENDING: 0, SUSPENDED: 1}[row.dataset.status] ?? 2);
+                [...rows].sort((a, b) => rank(a) - rank(b)).forEach(row => row.parentNode.appendChild(row));
+                const none = document.getElementById('none');
+                none.parentNode.appendChild(none);
+                let filter = 'ALL';
+                const apply = () => {
+                    const text = search.value.trim().toLowerCase();
+                    rows.forEach(row => row.hidden = (filter !== 'ALL' && row.dataset.status !== filter) || !row.dataset.find.toLowerCase().includes(text));
+                    none.hidden = rows.some(row => !row.hidden);
+                    document.querySelectorAll('#users button[data-filter]').forEach(b => {
+                        b.classList.toggle('btn-success', b.dataset.filter === filter);
+                        b.classList.toggle('btn-outline-success', b.dataset.filter !== filter);
+                    });
+                };
+                document.querySelectorAll('[data-filter]').forEach(el => el.addEventListener('click', () => { filter = el.dataset.filter; apply(); }));
+                search.addEventListener('input', apply);
+                document.querySelectorAll('form[data-suspend]').forEach(form => form.addEventListener('submit', e => {
+                    if (!confirm('Suspend ' + form.dataset.suspend + '?')) e.preventDefault();
+                }));
+            })();
+        </script>
+    </main></div></body></html>
