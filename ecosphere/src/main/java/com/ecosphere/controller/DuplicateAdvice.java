@@ -7,26 +7,31 @@ import java.nio.file.*; import java.security.MessageDigest; import java.util.*;
 public class DuplicateAdvice {
     private final PlantationRepo plantations;
 
+    /** ids of pending submissions that look like duplicates */
+    public Set<Long> flaggedIds(){ return matches().keySet(); }
+
+    /** one line for each pending submission, however many trees it matches */
     @ModelAttribute("duplicates")
-    public List<String> duplicates(){
+    public List<String> duplicates(){ return new ArrayList<>(matches().values()); }
+
+    private Map<Long,String> matches(){
         List<Plantation> all=plantations.findAll();
-        Map<Long,String> photos=new HashMap<>();
+        Map<Long,String> photos=new HashMap<>(), result=new LinkedHashMap<>();
         for(Plantation p:all) photos.put(p.getId(),fingerprint(p.getPhotoUrl()));
-        List<String> warnings=new ArrayList<>();
         for(Plantation p:all){
             if(!"PENDING".equals(p.getStatus())) continue;
+            int photo=0, place=0; String a=photos.get(p.getId());
             for(Plantation o:all){
-                // compare each pending submission with every earlier one
                 if(o.getId()>=p.getId()) continue;
-                String a=photos.get(p.getId());
-                boolean samePhoto=a!=null && a.equals(photos.get(o.getId()));
-                boolean samePlace=near(p,o);
-                if(samePhoto || samePlace)
-                    warnings.add(p.getTreeName()+" by "+p.getUser().getName()+": "+(samePhoto?"same photo":"almost the same GPS location")
-                            +" as "+o.getTreeName()+" by "+o.getUser().getName()+" ("+o.getStatus().toLowerCase()+")");
+                if(a!=null && a.equals(photos.get(o.getId()))) photo++;
+                if(near(p,o)) place++;
             }
+            List<String> why=new ArrayList<>();
+            if(photo>0) why.add("same photo as "+photo+" earlier submission(s)");
+            if(place>0) why.add("same GPS spot as "+place+" earlier submission(s)");
+            if(!why.isEmpty()) result.put(p.getId(),p.getTreeName()+" by "+p.getUser().getName()+": "+String.join(", ",why));
         }
-        return warnings;
+        return result;
     }
     private String fingerprint(String url){
         if(url==null || !url.startsWith("/uploads/")) return null;
