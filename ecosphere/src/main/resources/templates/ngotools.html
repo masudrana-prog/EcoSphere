@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <p><a th:href="@{/ngo}">← Back</a></p>
     <div class="card-e mb-3"><b th:text="'Verified trees: ' + ${total}">Total</b> &nbsp; <a class="btn btn-eco" th:href="@{/ngo/tools/report.csv}">Download report</a></div>
+    <div class="card-e mb-3"><h5 class="fw-bold">Survival report (latest update per tree)</h5><div th:each="s : ${survival}" th:text="${s.key} + ': ' + ${s.value}">Healthy</div></div>
     <div id="map" style="height:450px;border-radius:12px"></div>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script th:inline="javascript">
