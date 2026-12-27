@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Certificates')}"></head>
+<body>
+<nav th:replace="~{fragments :: topbar}"></nav>
+<div class="container py-4">
+    <a th:href="@{/user}">← Back to dashboard</a>
+    <h3 class="fw-bold my-3">My certificates</h3>
+    <div class="row g-3">
+        <div class="col-md-4" th:each="l : ${levels}">
+            <div class="card-e h-100 text-center">
+                <div style="font-size:42px">🌳</div>
+                <h5 class="fw-bold" th:text="${l.name()}">Level</h5>
+                <p th:text="${l.trees()} + ' verified trees'">Trees</p>
+                <div class="progress mb-2"><div class="progress-bar bg-success" th:style="'width:' + ${l.percent()} + '%'"></div></div>
+                <p th:text="${l.have()} + ' of ' + ${l.trees()}">Progress</p>
+                <a class="btn btn-eco" th:if="${l.earned()}" th:href="@{/user/certificates/{c}(c=${l.code()})}">View certificate</a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="panel" th:if="${insight != null}" class="mb-3">
+    <style>
+        @media (prefers-reduced-motion: no-preference){
+            .card-e{animation:rise .7s ease both;transition:transform .25s}
+            .card-e:hover{transform:translateY(-4px)}
+            .progress-bar.grow{animation:grow 1.2s ease both}
+            .d-flex.align-items-end > div > div{transform-origin:bottom;animation:up 1s ease both}
+        }
+        @keyframes rise{from{opacity:0;translate:0 24px}to{opacity:1;translate:0 0}}
+        @keyframes grow{from{width:0}}
+        @keyframes up{from{transform:scaleY(0)}}
+    </style>
+    <div class="card-e mb-3">
+        <div class="lbl">Your carbon footprint this month</div>
+        <div class="kpi" style="font-size:3.5rem" th:text="${#numbers.formatDecimal(insight.thisMonth(),1,1)} + ' kg CO₂'">0</div>
+        <div th:text="'Last month: ' + ${#numbers.formatDecimal(insight.lastMonth(),1,1)} + ' kg'">Last month</div>
+        <div th:if="${insight.top() != null}" class="mt-2 fw-bold" th:text="'Highest source: ' + ${insight.top()} + ' (' + ${insight.topPercent()} + '%). Try to use 10% less next month.'"></div>
+        <div th:if="${insight.top() == null}" class="mt-2">Log your consumption to see your highest source.</div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-lg-8"><div class="card-e h-100">
+            <h5 class="fw-bold">Monthly impact</h5>
+            <div class="d-flex align-items-end gap-2" style="height:170px">
+                <div th:each="m : ${insight.months()}" class="flex-fill text-center small">
+                    <div th:title="${#numbers.formatDecimal(m.kg(),1,1)} + ' kg'" th:style="'background:var(--g);border-radius:6px 6px 0 0;height:' + ${m.percent() * 1.3} + 'px'"></div>
+                    <span th:text="${m.name()}">Jan</span>
+                </div>
+            </div>
+        </div></div>
+        <div class="col-lg-4 d-flex flex-column gap-3">
+            <a class="card-e eco-link flex-fill h-auto" th:href="@{/user/challenges}">
+                <h5 class="fw-bold">🏆 Monthly challenges</h5>
+                <p class="mb-0">Complete tasks and earn bonus points →</p>
+            </a>
+            <a class="card-e eco-link flex-fill h-auto" th:href="@{/user/growth}">
+                <h5 class="fw-bold">🌱 Tree growth</h5>
+                <p class="mb-0">Upload new photos of your trees →</p>
+            </a>
+        </div>
+    </div>
+
+    <div class="card-e h-auto">
+        <h5 class="fw-bold">By source and tips</h5>
+        <div class="row g-4">
+            <div class="col-md-5">
+                <p th:if="${insight.top() == null}">No records this month yet. Log your consumption to get tips.</p>
+                <div th:each="s : ${insight.sources()}" class="mb-2">
+                    <div class="d-flex justify-content-between"><span th:text="${s.name()}">Source</span><b th:text="${s.percent()} + '%'">0%</b></div>
+                    <div class="progress" style="height:8px"><div class="progress-bar bg-success" th:style="'width:' + ${s.percent()} + '%'"></div></div>
+                </div>
+            </div>
+            <div class="col-md-7">
+                <ul class="mb-0"><li th:each="t : ${insight.tips()}" th:text="${t}">Tip</li></ul>
+            </div>
+        </div>
+    </div>
+    <script>
+        (() => {
+            const seen = new IntersectionObserver(entries => entries.forEach(e => {
+                if (!e.isIntersecting) return;
+                e.target.querySelectorAll('.progress-bar').forEach(b => b.classList.add('grow'));
+                seen.unobserve(e.target);
+            }), {threshold: 0.6});
+            document.querySelectorAll('.progress').forEach(p => seen.observe(p));
+        })();
+    </script>
+</div>
+</body>
+</html>

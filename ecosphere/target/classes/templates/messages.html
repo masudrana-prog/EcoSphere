@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Messages')}"></head>
+<body>
+<nav th:replace="~{fragments :: topbar}"></nav>
+<div class="container py-4">
+    <h3 class="fw-bold mb-3">Messages</h3>
+    <form th:action="@{/messages}" method="post" class="card-e mb-3">
+        <select name="to" class="form-select mb-2" required><option value="">Send to…</option>
+            <option th:each="x : ${people}" th:value="${x.id}" th:text="${x.name} + ' (' + ${x.role} + ', ' + ${x.location} + ')'"></option></select>
+        <textarea name="body" class="form-control mb-2" rows="3" maxlength="1000" required
+                  th:placeholder="${me.role=='NGO'} ? 'Example: Can your team help verify 15 planted trees in Kurigram this week?' : 'Example: Do you have 20 spare Neem saplings? When can I collect them?'"></textarea>
+        <button class="btn btn-eco">Send</button>
+    </form>
+    <div class="card-e mb-2" th:each="x : ${items}">
+        <b th:text="${x.sender.name} + ' → ' + ${x.recipient.name}">Names</b>
+        <div th:text="${x.body}">Message</div>
+        <small class="text-muted" th:text="${#temporals.format(x.createdAt,'dd MMM, hh:mm a')}">Time</small>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<details th:fragment="panel" th:if="${duplicates != null and !duplicates.isEmpty()}" class="card-e mb-3">
+    <summary class="fw-bold"><span th:text="'⚠ ' + ${duplicates.size()} + ' possible duplicates'">Duplicates</span><span class="dup-btn"></span></summary>
+    <ul class="mt-2 mb-0" style="max-height:220px;overflow:auto"><li th:each="d : ${duplicates}" th:text="${d}">Warning</li></ul>
+</details>
+</body>
+</html>
