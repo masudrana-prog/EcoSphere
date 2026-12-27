@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Sapling requests')}"></head>
+<body>
+<nav th:replace="~{fragments :: topbar}"></nav>
+<div class="container py-4">
+    <a th:href="@{/nursery}">← Dashboard</a>
+    <h3 class="fw-bold my-3">Sapling requests and delivery</h3>
+    <form th:action="@{/nursery/requests}" method="post" class="card-e mb-3 d-flex flex-wrap gap-2">
+        <input name="treeName" class="form-control w-auto" placeholder="Tree name" required><input name="quantity" type="number" min="1" class="form-control w-auto" placeholder="Quantity" required><button class="btn btn-eco">Post request</button>
+    </form>
+    <div class="card-e mb-3" th:each="r : ${items}">
+        <h5 class="fw-bold" th:text="${r.treeName} + ' × ' + ${r.quantity} + ' · ' + ${r.requester.name} + ', ' + ${r.requester.location}">Request</h5>
+        <span class="tag" th:text="${r.status}">OPEN</span>
+        <div class="mt-2 text-muted" th:if="${r.status == 'OPEN' and r.requester.id == me.id}">Waiting for another nursery to send an offer.</div>
+        <div th:if="${r.supplier != null}" th:text="${r.supplier.name} + ': ৳' + ${r.unitPrice} + ' each, delivery ৳' + ${r.deliveryCharge} + ', total ৳' + ${r.unitPrice * r.quantity + r.deliveryCharge}">Offer</div>
+        <div th:if="${r.address != null}" th:text="'Deliver to: ' + ${r.contactName} + ', ' + ${r.phone} + ', ' + ${r.address} + ' · ' + ${r.payment} + ' ' + ${r.trxId}">Address</div>
+        <form th:if="${r.status == 'OPEN' and r.requester.id != me.id}" th:action="@{/nursery/requests/{id}/offer(id=${r.id})}" method="post" class="d-flex flex-wrap gap-2 mt-2">
+            <input name="price" type="number" min="1" class="form-control w-auto" placeholder="Price each" required><input name="charge" type="number" min="0" class="form-control w-auto" placeholder="Delivery charge" required><button class="btn btn-eco">Offer</button></form>
+        <form th:if="${r.status == 'OFFERED' and r.requester.id == me.id}" th:action="@{/nursery/requests/{id}/confirm(id=${r.id})}" method="post" class="mt-2">
+            <input name="contactName" class="form-control mb-2" placeholder="Contact name" required><input name="phone" class="form-control mb-2" placeholder="Phone" required>
+            <textarea name="address" class="form-control mb-2" placeholder="Delivery address" required></textarea>
+            <select name="payment" class="form-select mb-2"><option value="COD">Cash on Delivery</option><option value="BKASH">bKash</option></select>
+            <input name="trxId" class="form-control mb-2" placeholder="bKash transaction ID (bKash only)"><button class="btn btn-eco">Confirm order</button></form>
+        <form th:if="${r.supplier != null and r.supplier.id == me.id and (r.status == 'CONFIRMED' or r.status == 'PACKED' or r.status == 'ON_THE_WAY')}" th:action="@{/nursery/requests/{id}/next(id=${r.id})}" method="post" class="mt-2"><button class="btn btn-eco">Move to next delivery step</button></form>
+    </div>
+</div>
+</body>
+</html>
