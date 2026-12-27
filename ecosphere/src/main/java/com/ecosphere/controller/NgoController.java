@@ -5,8 +5,10 @@ import org.springframework.web.bind.annotation.*; import org.springframework.web
 /** NGO verification hub (ticket 11). */
 @Controller @RequestMapping("/ngo") @RequiredArgsConstructor
 public class NgoController {
-  private final UserLookup lookup; private final PlantationService plantations;
-  @GetMapping String dash(Model m){ var pending=plantations.pendingQueue(); var reviewed=plantations.reviewed(); m.addAttribute("pending",pending); m.addAttribute("reviewed",reviewed);
+  private final UserLookup lookup; private final PlantationService plantations; private final DuplicateAdvice duplicateCheck;
+  @GetMapping String dash(Model m){ var flagged=duplicateCheck.flaggedIds();
+    // queue: possible duplicates first, then the oldest submissions
+    var pending=plantations.pendingQueue().stream().sorted(java.util.Comparator.<com.ecosphere.entity.Plantation,Boolean>comparing(x->!flagged.contains(x.getId())).thenComparing(x->x.getId())).toList(); m.addAttribute("flagged",flagged); var reviewed=plantations.reviewed(); m.addAttribute("pending",pending); m.addAttribute("reviewed",reviewed);
     m.addAttribute("verifiedCount",plantations.statusCounts().get("VERIFIED")); return "ngo"; }
   @PostMapping("/{id}/approve") String approve(@PathVariable Long id,Principal p,RedirectAttributes ra){
     try{ plantations.approve(id,lookup.byEmail(p.getName())); ra.addFlashAttribute("success","Plantation verified."); }catch(IllegalArgumentException e){ ra.addFlashAttribute("error",e.getMessage()); } return "redirect:/ngo"; }
