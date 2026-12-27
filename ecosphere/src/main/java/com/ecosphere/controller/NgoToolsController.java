@@ -6,13 +6,17 @@ import java.security.Principal; import java.util.*;
 
 @Controller @RequestMapping("/ngo/tools") @RequiredArgsConstructor
 public class NgoToolsController {
-    private final UserRepo users; private final PlantationRepo plantations;
+    private final UserRepo users; private final PlantationRepo plantations; private final GrowthUpdateRepo growth;
     private AppUser me(Principal p){ return users.findByEmail(p.getName()).orElseThrow(); }
     private List<Plantation> verified(){ return plantations.findAll().stream().filter(t->"VERIFIED".equals(t.getStatus())).toList(); }
     @GetMapping String tools(Model m){
         List<Map<String,Object>> points=verified().stream().filter(t->t.getLat()!=null && t.getLng()!=null)
                 .map(t->Map.<String,Object>of("lat",t.getLat(),"lng",t.getLng(),"name",String.valueOf(t.getTreeName()))).toList();
-        m.addAttribute("points",points); m.addAttribute("total",verified().size()); return "ngotools";
+        m.addAttribute("points",points); m.addAttribute("total",verified().size()); var latest=new HashMap<Long,String>();
+        growth.findAll().stream().sorted(Comparator.comparing(GrowthUpdate::getCreatedAt)).forEach(g->latest.put(g.getPlantationId(),g.getHealth()));
+        Map<String,Long> survival=new LinkedHashMap<>();
+        for(String s:List.of("Healthy","Weak","Dead")) survival.put(s,latest.values().stream().filter(s::equals).count());
+        m.addAttribute("survival",survival); return "ngotools";
     }
     @GetMapping("/report.csv") @ResponseBody ResponseEntity<String> report(){
         StringBuilder s=new StringBuilder("Tree,Location,Planter,Planted on,Latitude,Longitude\n");
