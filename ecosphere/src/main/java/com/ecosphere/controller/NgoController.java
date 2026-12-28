@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.*; import org.springframework.web
 @Controller @RequestMapping("/ngo") @RequiredArgsConstructor
 public class NgoController {
   private final UserLookup lookup; private final PlantationService plantations; private final DuplicateAdvice duplicateCheck;
+  @GetMapping("/history") String history(Model m){ dash(m); return "ngohistory"; }
   @GetMapping String dash(Model m){ var flagged=duplicateCheck.flaggedIds();
     // queue: possible duplicates first, then the oldest submissions
     var pending=plantations.pendingQueue().stream().sorted(java.util.Comparator.<com.ecosphere.entity.Plantation,Boolean>comparing(x->!flagged.contains(x.getId())).thenComparing(x->x.getId())).toList(); m.addAttribute("flagged",flagged); var reviewed=plantations.reviewed(); m.addAttribute("pending",pending); m.addAttribute("reviewed",reviewed);
