@@ -4,10 +4,19 @@
 <body><nav th:fragment="topbar" th:if="${me}" class="d-flex align-items-center px-4 py-2 bg-white border-bottom">
     <a th:href="@{/}" class="brand me-4 fs-5 fw-bold text-decoration-none">🌿 EcoSphere</a><span class="pill" th:text="${me.role}"></span>
     <div class="ms-4 d-flex gap-3" th:if="${me.role=='USER'}"><a th:href="@{/user}" class="small text-decoration-none fw-semibold text-dark">Dashboard</a>
-        <a th:href="@{/user/buy}" class="small text-decoration-none fw-bold text-success">🛒 Buy Tree</a><a th:href="@{/user/orders}" class="small text-decoration-none fw-semibold text-dark">My Orders</a><a th:href="@{/leaderboard}" class="small text-decoration-none fw-semibold text-dark">🏆 Leaderboard</a></div>
+        <a th:href="@{/user/submit}" class="small text-decoration-none fw-semibold text-dark">🌱 Submit Plantation</a><a th:href="@{/user/calculator}" class="small text-decoration-none fw-semibold text-dark">🧮 Carbon Calculator</a><a th:href="@{/user/buy}" class="small text-decoration-none fw-semibold text-dark">🛒 Buy Tree</a><a th:href="@{/user/orders}" class="small text-decoration-none fw-semibold text-dark">My Orders</a><a th:href="@{/leaderboard}" class="small text-decoration-none fw-semibold text-dark">🏆 Leaderboard</a></div>
     <div class="ms-auto d-flex align-items-center gap-3"><a th:if="${me.role!='USER'}" th:href="@{/leaderboard}" class="small text-decoration-none fw-semibold">Leaderboard</a><a th:href="@{/profile}" class="small text-decoration-none fw-semibold">Profile</a>
         <a th:if="${me.role=='NGO' or me.role=='NURSERY'}" th:href="@{/messages}" class="small text-decoration-none">✉️ Messages</a>
         <a th:if="${me.role=='NGO'}" th:href="@{/ngo/tools}" class="small text-decoration-none">🛠 NGO tools</a>
         <a th:href="@{/notifications}" class="pill text-decoration-none" th:text="'🔔 '+${unread}">🔔</a>
         <div class="text-end small lh-sm"><b th:text="${me.name}"></b><br><span class="text-muted" th:text="${me.email}"></span></div>
-        <form th:action="@{/logout}" method="post"><button class="btn btn-sm btn-outline-success" style="border-radius:30px;padding:6px 26px">Logout</button></form></div></nav><div th:fragment="flash" class="px-4 pt-2"><div class="alert alert-success py-2" th:if="${success}" th:text="${success}"></div><div class="alert alert-danger py-2" th:if="${error}" th:text="${error}"></div></div></body></html>
+        <form th:action="@{/logout}" method="post"><button class="btn btn-sm btn-outline-success" style="border-radius:30px;padding:6px 26px">Logout</button></form></div><style>nav a.current{color:var(--g,#198754)!important;border-bottom:3px solid var(--g,#198754)}</style>
+    <script>document.querySelectorAll('nav a[href]:not(.brand):not(.pill)').forEach(a=>{ if(a.pathname===location.pathname) a.classList.add('current'); });
+    function markSide(){
+        const key=h=>(h==='#top'?'':h);
+        document.querySelectorAll('.side a[href]').forEach(a=>a.classList.toggle('on',a.pathname===location.pathname && key(a.hash)===key(location.hash)));
+    }
+    document.addEventListener('DOMContentLoaded',markSide);
+    addEventListener('hashchange',markSide);
+    </script>
+</nav><div th:fragment="flash" class="px-4 pt-2"><div class="alert alert-success py-2" th:if="${success}" th:text="${success}"></div><div class="alert alert-danger py-2" th:if="${error}" th:text="${error}"></div></div></body></html>
