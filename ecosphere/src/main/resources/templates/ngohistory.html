@@ -1,10 +1,38 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
-</head>
-<body>
-$END$
-</body>
-</html>
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments :: head('NGO Hub')}"></head>
+<body class="ngo"><nav th:replace="~{fragments :: topbar}"></nav><div th:replace="~{fragments :: flash}"></div>
+<style>.ngo main .card-e,.ngo main .hero-card{background:none;border:0;border-radius:0;box-shadow:none;padding:0}
+.ngo main .card-e:hover{transform:none}
+.ngo main .hero-card{padding-bottom:8px}
+.ngo main h2{font-size:2.2rem;font-weight:800}
+.ngo .stats{border-block:1px solid var(--line);margin:0 0 32px;padding:18px 0}
+.ngo .stats>div+div{border-left:1px solid var(--line)}
+.ngo .stats .kpi{font-size:2.6rem;line-height:1}
+.ngo .work{row-gap:40px;--bs-gutter-x:56px;margin-bottom:40px}
+.ngo h5{margin-bottom:14px}
+.ngo main details.card-e{height:auto;margin-bottom:28px!important;background:var(--card);border:1px solid var(--line)!important;border-radius:14px;padding:14px 18px}
+.ngo details.card-e summary{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;list-style:none}
+.ngo details.card-e summary::-webkit-details-marker{display:none}
+.ngo .dup-btn{background:#fbbf24;color:#1f1600;border-radius:30px;padding:7px 20px;font-weight:700}
+.ngo .dup-btn::after{content:'View details'}
+.ngo details.card-e[open] .dup-btn{background:transparent;color:#fbbf24;box-shadow:inset 0 0 0 1px #fbbf24}
+.ngo details.card-e[open] .dup-btn::after{content:'Hide details'}
+.ngo details.card-e[open]>:not(summary){margin:0;padding-top:14px}
+.ngo .btn{border-radius:30px;padding-inline:20px}
+.ngo .split{display:flex;height:12px;border-radius:12px;overflow:hidden;background:var(--line);margin:12px 0}
+.ngo .tick{position:absolute;opacity:0;width:1px;height:1px}
+.ngo label.line{cursor:pointer}
+.ngo label.line:focus-within{outline:2px solid var(--g)}
+.ngo .more>summary{list-style:none}
+.ngo .more>summary::-webkit-details-marker{display:none}
+.ngo .mini{width:40px;height:40px;object-fit:cover;border-radius:8px}
+.ngo #history table{width:auto;--bs-table-bg:transparent}
+.ngo #history th,.ngo #history td{border:0;padding:8px 40px 8px 0}
+@media(min-width:801px){.side{flex:none}}</style>
+<div class="container-xl px-3 pt-3"><button type="button" class="btn btn-outline-success fs-4 py-0" style="border-radius:30px;padding-inline:20px" aria-label="Menu" aria-controls="menu" aria-expanded="false" onclick="const m=document.getElementById('menu'); m.hidden=!m.hidden; this.setAttribute('aria-expanded', !m.hidden)">☰</button></div>
+<div class="p-3 container-xl d-flex flex-wrap flex-md-nowrap gap-3">
+    <aside class="side" id="menu" hidden><div class="lbl px-2 mb-2">Navigation</div><a th:href="@{/ngo}">Dashboard</a><a href="/ngo#queue">Verification queue</a><a th:href="@{/ngo/history}">Verification history</a><a th:href="@{/ngo/tools}">Map and reports</a><form th:action="@{/logout}" method="post" class="mt-3"><button class="btn btn-outline-danger w-100" style="border-radius:30px;padding-inline:20px">Logout</button></form></aside>
+    <main class="flex-grow-1 ngo" style="min-width:0">
+        <div class="card-e" id="history"><h5 class="fw-bold">Verification History</h5>
+            <table class="table"><thead><tr><th>Tree</th><th>Planter</th><th>Status</th><th>Note</th></tr></thead>
+                <tbody><tr th:each="p:${reviewed}"><td th:text="${p.treeName}"></td><td th:text="${p.user.name}"></td><td th:text="${p.status}"></td><td th:text="${p.status=='REJECTED'} ? ${p.rejectReason} : '+'+${p.pointsAwarded}+' pts'"></td></tr></tbody></table></div>
+    </main></div></body></html>
