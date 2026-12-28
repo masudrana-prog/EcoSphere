@@ -45,7 +45,8 @@ public class OrderService {
     String cur=o.getStatus();
     if(nurseryActor){
       if(!o.getNursery().getEmail().equals(actorEmail)) throw new IllegalArgumentException("Not your order.");
-      boolean ok=("PENDING".equals(cur)&&Set.of("CONFIRMED","CANCELLED").contains(next))||("CONFIRMED".equals(cur)&&Set.of("DELIVERED","CANCELLED").contains(next));
+      boolean ok=("PENDING".equals(cur)&&Set.of("CONFIRMED","CANCELLED").contains(next))||("CONFIRMED".equals(cur)&&Set.of("PACKED","CANCELLED").contains(next))
+              ||("PACKED".equals(cur)&&Set.of("ON_THE_WAY","CANCELLED").contains(next))||("ON_THE_WAY".equals(cur)&&"DELIVERED".equals(next));
       if(!ok) throw new IllegalArgumentException("Invalid status change.");
     } else {
       if(!o.getBuyer().getEmail().equals(actorEmail)) throw new IllegalArgumentException("Not your order.");

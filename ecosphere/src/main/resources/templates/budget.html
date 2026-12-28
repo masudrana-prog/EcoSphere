@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="panel" th:if="${budgetInfo != null}" class="card-e mb-3">
+    <h5 class="fw-bold">Monthly carbon budget</h5>
+    <div th:if="${budgetInfo.limit() > 0}">
+        <div class="kpi" th:text="${#numbers.formatDecimal(budgetInfo.used(),1,1)} + ' of ' + ${#numbers.formatDecimal(budgetInfo.limit(),1,0)} + ' kg'">0</div>
+        <div class="progress mb-2"><div class="progress-bar" th:classappend="${budgetInfo.percent() >= 100} ? 'bg-danger' : (${budgetInfo.percent() >= 80} ? 'bg-warning' : 'bg-success')" th:style="'width:' + ${budgetInfo.percent() > 100 ? 100 : budgetInfo.percent()} + '%'"></div></div>
+    </div>
+    <form th:action="@{/user/budget}" method="post" class="d-flex gap-2">
+        <input type="number" name="limit" min="1" class="form-control" placeholder="Set your monthly limit in kg" required><button class="btn btn-eco">Save</button>
+    </form>
+    <script th:inline="javascript">
+        document.addEventListener('submit', e => {
+            const a = e.target.querySelector('[name=amount]'), c = e.target.querySelector('[name=category]');
+            if (!a || !c) return;
+            const usual = /*[[${budgetInfo.usual()}]]*/ {};
+            if (usual[c.value] && Number(a.value) > usual[c.value] * 3 &&
+                !confirm('This is much higher than your usual entry. Save anyway?')) e.preventDefault();
+        });
+    </script>
+</div>
+</body>
+</html>

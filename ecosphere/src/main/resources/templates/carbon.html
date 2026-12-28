@@ -43,6 +43,19 @@
         </div>
     </div>
 
+
+    <script>
+        (() => {
+            const seen = new IntersectionObserver(entries => entries.forEach(e => {
+                if (!e.isIntersecting) return;
+                e.target.querySelectorAll('.progress-bar').forEach(b => b.classList.add('grow'));
+                seen.unobserve(e.target);
+            }), {threshold: 0.6});
+            document.querySelectorAll('.progress').forEach(p => seen.observe(p));
+        })();
+    </script>
+</div>
+<div th:fragment="sources" th:if="${insight != null}" class="mb-3">
     <div class="card-e h-auto">
         <h5 class="fw-bold">By source and tips</h5>
         <div class="row g-4">
@@ -58,16 +71,6 @@
             </div>
         </div>
     </div>
-    <script>
-        (() => {
-            const seen = new IntersectionObserver(entries => entries.forEach(e => {
-                if (!e.isIntersecting) return;
-                e.target.querySelectorAll('.progress-bar').forEach(b => b.classList.add('grow'));
-                seen.unobserve(e.target);
-            }), {threshold: 0.6});
-            document.querySelectorAll('.progress').forEach(p => seen.observe(p));
-        })();
-    </script>
 </div>
 </body>
 </html>
