@@ -1,0 +1,50 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><body>
+<div th:fragment="card(v)" class="card-e mb-3" th:with="p=${v.post}" th:id="'post-'+${p.id}">
+    <div class="d-flex align-items-center gap-2 mb-2">
+        <img th:if="${p.author.profileImageUrl}" th:src="@{${p.author.profileImageUrl}}" alt="" class="rounded-circle" style="width:40px;height:40px;object-fit:cover">
+        <span th:unless="${p.author.profileImageUrl}" class="fs-3">👤</span>
+        <div class="lh-sm"><b th:text="${p.author.name}"></b> <span class="pill" th:if="${p.author.role!='USER'}" th:text="${p.author.role}"></span>
+            <span class="small text-muted" th:if="${p.repost}">shared a post</span><br>
+            <a th:href="@{/feed/post/{id}(id=${p.id})}" class="small text-muted text-decoration-none" th:text="${#temporals.format(p.createdAt,'dd MMM yyyy, hh:mm a')}"></a></div>
+        <form class="ms-auto" th:if="${p.author.id==me.id or me.role=='ADMIN'}" th:action="@{/feed/{id}/delete(id=${p.id})}" method="post" onsubmit="return confirm('Delete this post?')">
+            <button class="btn btn-sm btn-link text-danger text-decoration-none">Delete</button></form>
+    </div>
+    <div class="mb-2" style="white-space:pre-wrap;overflow-wrap:anywhere" th:if="${p.content}" th:text="${p.content}"></div>
+    <img th:if="${p.imageUrl}" th:src="@{${p.imageUrl}}" alt="Post photo" class="img-fluid rounded mb-2">
+
+    <th:block th:if="${p.repost}">
+        <div class="border rounded p-3 mb-2" th:if="${p.sharedFrom != null}" th:with="o=${p.sharedFrom}">
+            <b th:text="${o.author.name}"></b>
+            <a th:href="@{/feed/post/{id}(id=${o.id})}" class="small text-muted ms-2" th:text="${#temporals.format(o.createdAt,'dd MMM yyyy')}"></a>
+            <div style="white-space:pre-wrap;overflow-wrap:anywhere" th:if="${o.content}" th:text="${o.content}"></div>
+            <img th:if="${o.imageUrl}" th:src="@{${o.imageUrl}}" alt="Post photo" class="img-fluid rounded mt-2">
+        </div>
+        <div class="border rounded p-3 mb-2 text-muted" th:if="${p.sharedFrom == null}">The original post was deleted.</div>
+    </th:block>
+
+    <div class="small text-muted mb-2" th:text="${v.likes}+' likes • '+${#lists.size(v.comments)}+' comments • '+${v.shares}+' shares'"></div>
+    <div class="d-flex gap-2 flex-wrap border-top pt-2">
+        <form th:action="@{/feed/{id}/like(id=${p.id})}" method="post">
+            <input type="hidden" name="page" th:value="${page}"><input type="hidden" name="single" th:value="${single}">
+            <button class="btn btn-sm" th:classappend="${v.liked} ? 'btn-eco' : 'btn-outline-success'" th:text="${v.liked} ? '👍 Liked' : '👍 Like'"></button></form>
+        <details th:if="${!p.repost or p.sharedFrom != null}"><summary class="btn btn-sm btn-outline-success">↗ Share</summary>
+            <form th:action="@{/feed/{id}/share(id=${p.id})}" method="post" class="d-flex gap-2 mt-2">
+                <input name="note" maxlength="2000" class="form-control form-control-sm" placeholder="Say something (optional)"><button class="btn btn-sm btn-eco text-nowrap">Share now</button></form></details>
+        <button type="button" class="btn btn-sm btn-outline-secondary align-self-start" th:attr="data-link=@{/feed/post/{id}(id=${p.id})}">🔗 Copy link</button>
+    </div>
+
+    <details class="mt-2" th:open="${single}"><summary class="small fw-semibold" th:text="'💬 Comments ('+${#lists.size(v.comments)}+')'"></summary>
+        <div class="d-flex justify-content-between gap-2 border-bottom py-2" th:each="c : ${v.comments}">
+            <div style="overflow-wrap:anywhere"><b class="small" th:text="${c.author.name}"></b>
+                <span class="small text-muted" th:text="${#temporals.format(c.createdAt,'dd MMM, hh:mm a')}"></span>
+                <div style="white-space:pre-wrap" th:text="${c.body}"></div></div>
+            <form th:if="${c.author.id==me.id or me.role=='ADMIN'}" th:action="@{/feed/comment/{id}/delete(id=${c.id})}" method="post">
+                <input type="hidden" name="postId" th:value="${p.id}"><input type="hidden" name="page" th:value="${page}"><input type="hidden" name="single" th:value="${single}">
+                <button class="btn btn-sm btn-link text-danger text-decoration-none">Delete</button></form>
+        </div>
+    </details>
+    <form th:action="@{/feed/{id}/comment(id=${p.id})}" method="post" class="d-flex gap-2 mt-2">
+        <input type="hidden" name="page" th:value="${page}"><input type="hidden" name="single" th:value="${single}">
+        <input name="body" maxlength="1000" class="form-control form-control-sm" placeholder="Write a comment..." required><button class="btn btn-sm btn-eco">Send</button></form>
+</div>
+</body></html>

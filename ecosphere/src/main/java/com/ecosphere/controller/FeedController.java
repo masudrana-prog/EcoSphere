@@ -1,18 +1,8 @@
 package com.ecosphere.controller;
-
-import com.ecosphere.entity.AppUser;
-import com.ecosphere.service.UserLookup;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
-import java.io.IOException;
-import java.security.Principal;
-import java.util.List;
-import java.util.NoSuchElementException;
+import com.ecosphere.entity.AppUser; import com.ecosphere.service.*; import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Controller; import org.springframework.ui.Model; import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile; import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.io.IOException; import java.security.Principal; import java.util.*;
 
 /** News feed, open to every logged-in role. */
 @Controller @RequestMapping("/feed") @RequiredArgsConstructor
