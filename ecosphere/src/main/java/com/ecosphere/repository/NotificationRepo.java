@@ -5,4 +5,5 @@ public interface NotificationRepo extends JpaRepository<Notification,Long>{
   List<Notification> findByRecipientOrderByCreatedAtDesc(AppUser u); long countByRecipientAndSeenFalse(AppUser u);
   List<Notification> findByRecipientAndSeenFalse(AppUser u); List<Notification> findAllByOrderByCreatedAtDesc();
   List<Notification> findByTypeOrderByCreatedAtDesc(String type);
+  boolean existsByRecipientAndTitleAndLinkAndSenderAndSeenFalse(AppUser recipient,String title,String link,String sender);
 }

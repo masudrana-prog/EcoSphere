@@ -1,0 +1,26 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments :: head('News Feed')}"></head>
+<body><nav th:replace="~{fragments :: topbar}"></nav><div th:replace="~{fragments :: flash}"></div>
+<div class="container py-3" style="max-width:680px">
+    <h3 class="fw-bold">📰 News Feed</h3>
+    <a th:if="${single}" th:href="@{/feed}" class="small d-inline-block mb-2">← Back to feed</a>
+    <div class="card-e mb-3" th:unless="${single}">
+        <form th:action="@{/feed}" method="post" enctype="multipart/form-data">
+            <textarea name="content" rows="3" maxlength="2000" class="form-control mb-2" placeholder="Share your green activity..."></textarea>
+            <div class="d-flex gap-2"><input type="file" name="photo" accept="image/*" class="form-control"><button class="btn btn-eco px-4">Post</button></div>
+        </form>
+    </div>
+    <p class="text-muted" th:if="${#lists.isEmpty(items)}">No posts yet.</p>
+    <th:block th:each="v : ${items}"><div th:replace="~{postcard :: card(${v})}"></div></th:block>
+    <div class="d-flex justify-content-between mb-4" th:unless="${single}">
+        <div><a th:if="${page>0}" th:href="@{/feed(page=${page-1})}" class="btn btn-sm btn-outline-success">← Newer</a></div>
+        <div><a th:if="${hasNext}" th:href="@{/feed(page=${page+1})}" class="btn btn-sm btn-outline-success">Older →</a></div>
+    </div>
+</div>
+<script>
+    document.addEventListener('click', async e => {
+        const b = e.target.closest('[data-link]'); if (!b) return;
+        const url = location.origin + b.dataset.link;
+        try { await navigator.clipboard.writeText(url); b.textContent = 'Link copied'; }
+        catch (x) { prompt('Copy this link', url); }
+    });
+</script></body></html>
