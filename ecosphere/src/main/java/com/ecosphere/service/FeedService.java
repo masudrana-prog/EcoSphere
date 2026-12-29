@@ -1,7 +1,24 @@
 package com.ecosphere.service;
-import com.ecosphere.dto.PostView; import com.ecosphere.entity.*; import com.ecosphere.repository.*; import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.*; import org.springframework.stereotype.Service; import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile; import java.io.IOException; import java.util.*;
+
+import com.ecosphere.dto.PostView;
+import com.ecosphere.entity.AppUser;
+import com.ecosphere.entity.Post;
+import com.ecosphere.entity.PostComment;
+import com.ecosphere.entity.PostLike;
+import com.ecosphere.repository.NotificationRepo;
+import com.ecosphere.repository.PostCommentRepo;
+import com.ecosphere.repository.PostLikeRepo;
+import com.ecosphere.repository.PostRepo;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.util.NoSuchElementException;
+import java.util.Optional;
 
 /** News feed: posts, likes, comments and shares. */
 @Service @RequiredArgsConstructor
